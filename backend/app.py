@@ -35,15 +35,18 @@ def home():
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
+    data = request.get_json()  # Converts JSON data from Electron into a dict
     message = data["message"]
 
+    # This creates the connection from Flask to Ai model
     response = client.messages.create(
         model=MODEL,
         max_tokens=300,
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": message}]
     )
+
+    # Reply keeps only the "text" blocks and joins them into one reply
     reply = "".join(block.text for block in response.content if block.type == "text")
     return jsonify({"reply": reply})
 
