@@ -1,4 +1,4 @@
-import { storeMemory } from './memory.js';
+import { storeMemory, chatMemory } from './memory.js';
 
 const BACKEND_URL = "http://127.0.0.1:5000"; // Flask server address (change here when deployed)
 
@@ -17,9 +17,11 @@ async function handleUserMessage() {
     // Retrieve the text currently entered by the user.
     const message = document.getElementById('userInput').value;
 
-    // Show the user message in the chat and add it to memory.
+    // Store the user's message in memory
+    storeMemory("user", message); 
+
+    // Show the user message in the chat
     addMessage(message);
-    storeMemory(message);
 
     // Clears input box after send
     document.getElementById('userInput').value = "";
@@ -27,6 +29,9 @@ async function handleUserMessage() {
     // Send it to Flask, wait for the reply, then show the reply in the chat.
     const reply = await sendToBackend(message);
     addMessage(reply);
+
+    // Store the assistant's reply in memory
+    storeMemory("assistant", reply); 
 
     // Debugging: confirm the event fired and what was sent/received.
     console.log("button clicked");
@@ -49,7 +54,7 @@ async function sendToBackend(message) { // async because any function using "awa
         // Headers = labels about the request (key: value)
         // Content-Type says what format the body is in -> JSON
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: message }) // the data, as JSON text
+        body: JSON.stringify({ messages: chatMemory }) // the data, as JSON text
     });
     const data = await response.json(); // turns the JSON reply into a JS object
     return data.reply;

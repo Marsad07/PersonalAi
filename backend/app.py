@@ -36,14 +36,14 @@ def home():
 @app.route("/chat", methods=["POST"])
 def chat():
     data = request.get_json()  # Converts JSON data from Electron into a dict
-    message = data["message"]
+    messages = data["messages"]  # This reads list Electron sent
 
-    # This creates the connection from Flask to Ai model
+    # This sends the whole conversation to Claude
     response = client.messages.create(
         model=MODEL,
         max_tokens=300,
         system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": message}]
+        messages=messages
     )
 
     # Reply keeps only the "text" blocks and joins them into one reply
