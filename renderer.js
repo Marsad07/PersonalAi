@@ -54,7 +54,7 @@ async function sendToBackend(message) { // async because any function using "awa
         // Headers = labels about the request (key: value)
         // Content-Type says what format the body is in -> JSON
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: message }) // the data, as JSON text
+        body: JSON.stringify({ messages: chatMemory }) // the data, as JSON text
     });
     const data = await response.json(); // turns the JSON reply into a JS object
     return data.reply;
