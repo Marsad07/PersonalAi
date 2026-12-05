@@ -42,6 +42,11 @@ def chat():
     if not messages:
         return jsonify({"error": "No messages sent"}), 400
 
+    # Caps history at the last 20 messages (-20:)
+    messages = messages[-20:]
+    if messages[0]["role"] == "assistant": # AI Model needs it to start with a user message
+        messages = messages[1:]
+
     try:
         # This sends the whole conversation to Claude
         response = client.messages.create(
