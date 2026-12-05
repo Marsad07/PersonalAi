@@ -36,16 +36,25 @@ def home():
 @app.route("/chat", methods=["POST"])
 def chat():
     data = request.get_json()  # Converts JSON data from Electron into a dict
-    messages = data["messages"]  # This reads list Electron sent
+    messages = data.get("messages")  # This reads list Electron sent
 
-    # This sends the whole conversation to Claude
-    response = client.messages.create(
-        model=MODEL,
-        max_tokens=300,
-        system=SYSTEM_PROMPT,
-        messages=messages
-    )
+    # Input validation
+    if not messages:
+        return jsonify({"error": "No messages sent"}), 400
 
+    try:
+        # This sends the whole conversation to Claude
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=300,
+            system=SYSTEM_PROMPT,
+            messages=messages
+        )
+    except anthropic.APIError as e:
+        print("Claude API error:", e)
+        return jsonify({"error": "Claude AI Service error"}), 500
+    
+    # Success path which is only reached if there was no error
     # Reply keeps only the "text" blocks and joins them into one reply
     reply = "".join(block.text for block in response.content if block.type == "text")
     return jsonify({"reply": reply})
