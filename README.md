@@ -116,7 +116,7 @@ Each string is a paragraph of the character's personality; they're joined into o
 - [x] Memory as `{ role, content }` objects, with the full history sent so the character remembers context
 - [x] History capped at the last 20 messages
 - [x] Error handling in both the app and the backend
-- [ ] Loading / "thinking" state while waiting for a reply
+- [x] Loading / "thinking" state while waiting for a reply
 
 ### V3: Character System 
 - [x] Characters defined in config files (personality prompt, name)
