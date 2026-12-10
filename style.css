@@ -1,0 +1,45 @@
+html, body {
+    background: transparent;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
+
+.bar {
+    display: flex;                 
+    align-items: center;          
+    gap: 10px;                     
+    background: #262833;         
+    border-radius: 999px;          
+    padding: 8px 8px 8px 20px;     
+    -webkit-app-region: drag;      
+}
+
+/* This makes the text box blends into the bar */
+.bar input {
+    flex: 1;                    
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 16px;
+    -webkit-app-region: no-drag;   
+}
+
+/* The Send button */
+.bar button {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    background: #7c8aff;
+    color: white;
+    cursor: pointer;
+    -webkit-app-region: no-drag;  
+}
+
+/* This makes chat messages readable on the wallpaper */
+#messageArea p {
+    color: white;
+    background: rgba(20, 22, 32, 0.85);
+    padding: 10px 14px;
+    border-radius: 14px;
+}
