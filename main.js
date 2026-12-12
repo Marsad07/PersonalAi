@@ -4,8 +4,13 @@ const { app, BrowserWindow } = require('electron');
 app.whenReady().then(() => {
     // Create an instance of BrowserWindow (an actual desktop window).
     const window = new BrowserWindow({
-        width: 800,
-        height: 600
+        width: 720,
+        height: 420,
+        frame: false, // No title or borders
+        transparent: true, // Transparent window
+        alwaysOnTop: true, // This makes it float above other apps
+        resizable: false, // This prevents transparent windows behave oddly when resized
+        show: false, // This stays hidden until 'ready-to-show'
     });
 
     // Listen for the ready-to-show event.
