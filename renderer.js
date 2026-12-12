@@ -48,6 +48,10 @@ async function handleUserMessage() {
 function setupEventListeners() {
     // Find the Send button and listen for click events.
     document.getElementById('sendButton').addEventListener("click", handleUserMessage);
+
+    // Find the close button and close the window when its clicked
+    // (Arrow function is used here so it only runs on click, not straight away)
+    document.getElementById('closeBtn').addEventListener("click", () => window.close());
 }
 
 // Sends the whole conversation to the Flask backend and returns the reply

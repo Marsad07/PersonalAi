@@ -43,3 +43,14 @@ html, body {
     padding: 10px 14px;
     border-radius: 14px;
 }
+
+/* This is for the close button*/
+#closeBtn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;            
+    color: red;
+    cursor: pointer;
+    -webkit-app-region: no-drag;   /* This makes it only clickable and not draggable */
+}
