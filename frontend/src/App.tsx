@@ -55,15 +55,17 @@ function App() {
 
   return (
       <div>
-          {/* This turns each message into a bubble */}
-          {messages.map((msg, index) => (
-              <MessageBubble key={index} text={msg.content} role={msg.role} />
-          ))}
-          {/* This puts the input box on page + hands handleSend down as onSend */}
-          {/* so ChatInput can tell App when user hits send */}
-          {error ? <p>{error}</p> : null}
-          {isThinking ? <p>Thinking...</p> : null}
-          <ChatInput onSend={handleSend} />
+        <div id="messageArea">
+            {/* This turns each message into a bubble */}
+            {messages.map((msg, index) => (
+                <MessageBubble key={index} text={msg.content} role={msg.role} />
+            ))}
+        </div>
+        {/* This puts the input box on page + hands handleSend down as onSend */}
+        {/* so ChatInput can tell App when user hits send */}
+        {error ? <p>{error}</p> : null}
+        {isThinking ? <p>Thinking...</p> : null}
+        <ChatInput onSend={handleSend} />
       </div>
   )
 };
