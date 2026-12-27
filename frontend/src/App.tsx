@@ -9,10 +9,11 @@ type ChatResponse = { reply: string };
 function App() {
   // Message state to hold every message in chat, Messages is a list so TS checks each one
   const[messages, setMessages] = useState<Message[]>([]);
-
   // Error state for error msg
   const[error, setError] = useState<string | null>(null);
-
+  
+  const [isThinking, setIsThinking] = useState(false);
+    
   async function handleSend(text: string){
     // This clears any old errors
     setError(null);
@@ -23,6 +24,7 @@ function App() {
     // Sends it to setMessage 
     setMessages(newMessages);
 
+    setIsThinking(true);
     // POST new list -> /chat route
     try {
             const response = await fetch("http://127.0.0.1:5000/chat", {
@@ -45,6 +47,10 @@ function App() {
         // Roll back users message so message that didnt get a reply is removed
         setMessages(messages);
     }
+    // This runs after both try/catch, no matter which happened
+    finally {
+        setIsThinking(false); 
+    }
   }
 
   return (
@@ -56,6 +62,7 @@ function App() {
           {/* This puts the input box on page + hands handleSend down as onSend */}
           {/* so ChatInput can tell App when user hits send */}
           {error ? <p>{error}</p> : null}
+          {isThinking ? <p>Thinking...</p> : null}
           <ChatInput onSend={handleSend} />
       </div>
   )
