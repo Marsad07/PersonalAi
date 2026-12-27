@@ -10,7 +10,13 @@ function App() {
   // Message state to hold every message in chat, Messages is a list so TS checks each one
   const[messages, setMessages] = useState<Message[]>([]);
 
+  // Error state for error msg
+  const[error, setError] = useState<string | null>(null);
+
   async function handleSend(text: string){
+    // This clears any old errors
+    setError(null);
+
     // Builds a new list with all the old messages + the users message
     const newMessages: Message[] = [...messages, {role: "user", content: text }];
 
@@ -18,16 +24,27 @@ function App() {
     setMessages(newMessages);
 
     // POST new list -> /chat route
-    const response = await fetch("http://127.0.0.1:5000/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages }),
-    });
-    // Read reply from data
-    const data: ChatResponse = await response.json();
-    // Add assistants reply to list
-    setMessages([...newMessages, {role: "assistant", content: data.reply }]);
+    try {
+            const response = await fetch("http://127.0.0.1:5000/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ messages: newMessages }),
+            });
+        
+            if (!response.ok) {
+                throw new Error("bad response")
+            };
 
+            // Read reply from data
+            const data: ChatResponse = await response.json();
+            // Add assistants reply to list
+            setMessages([...newMessages, {role: "assistant", content: data.reply }]);
+    }
+    catch {
+        setError("Couldn't reach assistant, is the backend still running?")
+        // Roll back users message so message that didnt get a reply is removed
+        setMessages(messages);
+    }
   }
 
   return (
@@ -38,6 +55,7 @@ function App() {
           ))}
           {/* This puts the input box on page + hands handleSend down as onSend */}
           {/* so ChatInput can tell App when user hits send */}
+          {error ? <p>{error}</p> : null}
           <ChatInput onSend={handleSend} />
       </div>
   )
