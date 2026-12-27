@@ -3,17 +3,30 @@ import MessageBubble from './MessageBubble'
 import ChatInput from './ChatInput';
 import type { Message } from './types'
 
+// ChatResponse type is for when flask
+type ChatResponse = { reply: string };
+
 function App() {
   // Message state to hold every message in chat, Messages is a list so TS checks each one
-  const[messages, setMessages] = useState<Message[]>([
-      { role: "user", content:"Hello assistant" },
-      { role: "assistant", content: "Hello user" } 
-  ]);
+  const[messages, setMessages] = useState<Message[]>([]);
 
-  function handleSend(text: string){
-    // This builds a new list with all the old messages (...messages) + the new one on the end,
-    // then setMessages makes React redraw the bubbles
-    setMessages([...messages, {role: "user", content: text} ])
+  async function handleSend(text: string){
+    // Builds a new list with all the old messages + the users message
+    const newMessages: Message[] = [...messages, {role: "user", content: text }];
+
+    // Sends it to setMessage 
+    setMessages(newMessages);
+
+    // POST new list -> /chat route
+    const response = await fetch("http://127.0.0.1:5000/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: newMessages }),
+    });
+    // Read reply from data
+    const data: ChatResponse = await response.json();
+    // Add assistants reply to list
+    setMessages([...newMessages, {role: "assistant", content: data.reply }]);
 
   }
 
