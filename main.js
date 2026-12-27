@@ -20,6 +20,5 @@ app.whenReady().then(() => {
         window.show();
     });
 
-    // Load the local HTMLnp  file into the BrowserWindow.
-    window.loadFile("index.html");
+    window.loadURL('http://localhost:5173');
 })
