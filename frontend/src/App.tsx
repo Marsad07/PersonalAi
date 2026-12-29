@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import MessageBubble from './MessageBubble'
 import ChatInput from './ChatInput';
 import type { Message } from './types'
 
 // ChatResponse type is for when flask
 type ChatResponse = { reply: string };
+
+type CharacterResponse = {
+    name: string;
+}
 
 function App() {
   // Message state to hold every message in chat, Messages is a list so TS checks each one
@@ -13,6 +17,21 @@ function App() {
   const[error, setError] = useState<string | null>(null);
   
   const [isThinking, setIsThinking] = useState(false);
+  const[charName, setCharName] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadCharacter() {
+        try{
+            const response = await fetch("http://127.0.0.1:5000/character")
+            const data: CharacterResponse = await response.json();
+            setCharName(data.name);
+        }
+        catch (error){
+            console.error(error);
+        }   
+    }
+    loadCharacter();
+  }, [])
     
   async function handleSend(text: string){
     // This clears any old errors
@@ -64,7 +83,7 @@ function App() {
         {/* This puts the input box on page + hands handleSend down as onSend */}
         {/* so ChatInput can tell App when user hits send */}
         {error ? <p>{error}</p> : null}
-        {isThinking ? <p>Thinking...</p> : null}
+        {isThinking ? <p>{charName ? `${charName} is thinking...` : "Thinking..."}</p> : null}
         <ChatInput onSend={handleSend} />
       </div>
   )
