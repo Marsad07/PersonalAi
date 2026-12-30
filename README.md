@@ -1,8 +1,8 @@
 # PersonalAi: Character AI Desktop Companion
 
-A desktop AI companion built with **Electron** and **JavaScript**, backed by a **Python Flask** API that talks to **Claude**. The chatbot takes on a character's personality, remembers the conversation, and (eventually) speaks its replies and reacts with animations.
+A floating desktop AI companion built with **React**, **TypeScript** and **Electron**, backed by a **Python Flask** API that talks to **Claude**. The assistant takes on a character's personality, remembers the conversation, and sits on top of your other windows as a small pill-shaped chat bar.
 
-> ✅ **V2 complete:** AI replies in character, with conversation memory. **Next:** V3, the character system.
+> ✅ **React + TypeScript rebuild complete:** typed components, a production build, and a character-aware "thinking" indicator.
 
 ![PersonalAi demo](docs/demo.gif)
 
@@ -10,32 +10,38 @@ A desktop AI companion built with **Electron** and **JavaScript**, backed by a *
 
 ## Features
 
-- **Desktop chat app** built with Electron (main + renderer processes)
+- **Floating desktop window**: frameless, transparent and always on top, with a draggable pill-shaped chat bar and a close button
+- **React + TypeScript frontend**: typed components (`MessageBubble`, `ChatInput`), typed state, and typed API responses, so mistakes are caught before the app runs
 - **AI replies from Claude**, sent through a Flask backend so the API key never ships inside the app
-- **Characters defined in config files**: each character's personality lives in `backend/characters/*.json`, and `.env` picks which one to load
-- **Conversation memory**: every message is stored as a `{ role, content }` object and the history is sent with each request, so the character remembers what you said
-- **History cap**: only the last 20 messages are sent, to keep requests fast and cheap
-- **Error handling on both sides**: Flask validates input and catches API errors (returning clean JSON with 400/500 status codes); the app shows a friendly message and keeps its memory clean when something fails
-- **Safe message display**: messages are added with `textContent`, so typed HTML is shown as text, never run
+- **Characters defined in config files**: each personality lives in `backend/characters/*.json`, and `.env` picks which one to load
+- **Character-aware UI**: the app asks the backend who it is on startup and shows "*Harvey Specter is thinking...*" while waiting for a reply
+- **Conversation memory**: the chat history is kept in React state as `{ role, content }` objects and sent with each request, so the character remembers what you said
+- **History cap**: only the last 20 messages are sent to Claude, to keep requests fast and cheap
+- **Error handling on both sides**: Flask validates input and returns clean JSON errors; the app shows a friendly message and rolls back any message that didn't get a reply
+- **Dev and production modes**: Electron loads the Vite dev server while developing and the built files in the packaged app
 
 ## How It Works
 
 ```
-Electron app (JS)  --fetch POST /chat-->  Flask (Python)  --messages + system prompt-->  Claude API
-       ^                                        |
-       └------------- JSON { reply } ----------┘
+React + TS app (Electron)  --POST /chat { messages }-->  Flask (Python)  --history + system prompt-->  Claude API
+         ^                                                   |
+         └---------------- JSON { reply } ------------------┘
+
+On startup:  React  --GET /character-->  Flask  -->  { name }
 ```
 
-1. The user types a message; `renderer.js` shows it and stores it in `chatMemory` as `{ role: "user", content }`
-2. `sendToBackend()` POSTs the whole history to Flask as JSON
-3. Flask validates it, trims it to the last 20 messages, and calls Claude with the character's personality as the system prompt
-4. Claude's reply comes back, is shown in the chat, and is stored as `{ role: "assistant", content }`
+1. The user types in `ChatInput`, which passes the text up to `App` through an `onSend` prop
+2. `App` adds the message to the `messages` state and POSTs the whole conversation to Flask
+3. Flask trims it to the last 20 messages and calls Claude with the character's personality as the system prompt
+4. Claude's reply comes back as `{ reply }` and is added to the chat as an assistant message
+5. While waiting, the app shows "*\<character name\> is thinking...*"; if anything fails, it shows an error and removes the unanswered message
 
 ## Tech Stack
 
 | Area | Tools |
 |---|---|
-| Desktop app | Electron, HTML, CSS, JavaScript (`fetch`, `async/await`, ES modules) |
+| Frontend | React, TypeScript, Vite, CSS |
+| Desktop | Electron (frameless, transparent, always-on-top window) |
 | Backend | Python, Flask, flask-cors, python-dotenv |
 | AI | Claude API (Anthropic Python SDK) |
 | Version control | Git + GitHub (feature branches + pull requests) |
@@ -44,29 +50,36 @@ Electron app (JS)  --fetch POST /chat-->  Flask (Python)  --messages + system pr
 
 ```
 PersonalAi/
-├── main.js                  # Electron main process: app startup + window creation
-├── renderer.js              # UI logic: input, displaying messages, calling the backend, error handling
-├── memory.js                # Conversation memory: chatMemory array of {role, content} objects
-├── index.html               # App layout
-├── style.css                # Styling
-├── package.json             # Node dependencies and scripts
+├── main.js                    # Electron main process: creates the floating window, loads dev server or built files
+├── package.json               # Electron scripts and dependencies
+├── frontend/                  # React + TypeScript app (Vite)
+│   ├── vite.config.ts
+│   └── src/
+│       ├── App.tsx            # Chat state, sending messages, errors, thinking indicator, character name
+│       ├── ChatInput.tsx      # The pill bar: input, Send and close buttons
+│       ├── MessageBubble.tsx  # One chat message (user on the right, assistant on the left)
+│       ├── types.ts           # Shared Message type
+│       └── index.css          # Floating window styles
 └── backend/
-    ├── app.py               # Flask API: /chat route, calls Claude
-    ├── requirements.txt     # Python dependencies
-    ├── .env.example         # Settings template (copy to .env)
+    ├── app.py                 # Flask API: POST /chat and GET /character
+    ├── requirements.txt       # Python dependencies
+    ├── .env.example           # Settings template (copy to .env)
     └── characters/
-        └── max.json         # Example original character
+        └── max.json           # Example original character
 ```
 
 ## Getting Started
 
 **Requirements:** [Node.js](https://nodejs.org/) (LTS), Python 3.12+, and an [Anthropic API key](https://platform.claude.com/).
 
-**1. Clone and install the app**
+**1. Clone and install**
 ```bash
 git clone https://github.com/Marsad07/PersonalAi.git
 cd PersonalAi
-npm install
+npm install                    # Electron
+cd frontend
+npm install                    # React app
+cd ..
 ```
 
 **2. Set up the backend**
@@ -82,11 +95,20 @@ CLAUDE_MODEL=claude-sonnet-5-5
 CHARACTER_FILE=max.json
 ```
 
-**3. Run it** (two terminals)
+**3. Run it in development** (three terminals, in this order)
 ```bash
 python backend/app.py          # terminal 1: Flask on port 5000
-npm start                      # terminal 2: the desktop app
+cd frontend && npm run dev     # terminal 2: React dev server on port 5173
+npm start                      # terminal 3 (project root): the desktop app
 ```
+Start Flask first: the app fetches the character name once when it opens.
+
+**4. Production build**
+```bash
+cd frontend
+npm run build                  # type-checks and builds the React app into frontend/dist
+```
+The packaged app loads `frontend/dist` instead of the dev server.
 
 ## Adding a Character
 
@@ -100,25 +122,30 @@ Create a JSON file in `backend/characters/` and point `CHARACTER_FILE` in `.env`
   ]
 }
 ```
-Each string is a paragraph of the character's personality; they're joined into one system prompt.
+Each string is a paragraph of the character's personality; they're joined into one system prompt. The `name` is shown in the app's thinking indicator.
 
 ## Roadmap
 
 ### V1: Core Chat Application ✅
-- [x] Electron startup flow and `BrowserWindow` creation
-- [x] User input handling and event listeners
-- [x] Message display in the app window
+- [x] Electron startup flow and window creation
+- [x] User input handling and message display
 - [x] Basic conversation memory
 
 ### V2: AI Integration ✅
 - [x] Flask backend that calls the Claude API (keeps the API key off the client)
-- [x] Send messages and display Claude's responses
-- [x] Memory as `{ role, content }` objects, with the full history sent so the character remembers context
-- [x] History capped at the last 20 messages
+- [x] Memory as `{ role, content }` objects, with the history capped at 20 messages
 - [x] Error handling in both the app and the backend
-- [x] Loading / "thinking" state while waiting for a reply
+- [x] "Thinking" indicator while waiting for a reply
+- [x] Floating, frameless, always-on-top window with a pill-shaped chat bar
 
-### V3: Character System 
+### React + TypeScript Rebuild ✅
+- [x] Frontend rebuilt in React + TypeScript with Vite
+- [x] Typed components, state and API responses
+- [x] `GET /character` route and character-aware thinking indicator
+- [x] Production build loaded by Electron
+- [ ] Package as a desktop installer
+
+### V3: Character System 🚧
 - [x] Characters defined in config files (personality prompt, name)
 - [ ] Character image above the chat area
 - [ ] Switch between multiple original characters in the app
@@ -127,7 +154,6 @@ Each string is a paragraph of the character's personality; they're joined into o
 ### V4: Voice Features
 - [ ] Text-to-speech for character replies
 - [ ] Voice input
-- [ ] Hands-free conversations
 
 ### V5: Character Animations
 - [ ] Idle and talking animations
@@ -135,7 +161,7 @@ Each string is a paragraph of the character's personality; they're joined into o
 
 ## Development Workflow
 
-Each feature or fix is built on its own branch (e.g. `feat/conversation-history`) and merged into `main` through a pull request. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`).
+Each feature is built on its own branch (e.g. `feat/react-rebuild`) and merged into `main` through a pull request, with small commits that each do one thing.
 
 ## Author
 

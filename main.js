@@ -1,5 +1,6 @@
 // Import the BrowserWindow class provided by Electron.
 const { app, BrowserWindow } = require('electron');
+const path = require('path');
 
 app.whenReady().then(() => {
     // Create an instance of BrowserWindow (an actual desktop window).
@@ -20,6 +21,12 @@ app.whenReady().then(() => {
         window.show();
     });
 
-    // Load the local HTMLnp  file into the BrowserWindow.
-    window.loadFile("index.html");
+    // During development it loads the Vite dev server
+    // Real app will load the built files
+    const isDev = !app.isPackaged;
+    if (isDev) {
+        window.loadURL('http://localhost:5173')
+    } else {
+        window.loadFile(path.join(__dirname, 'frontend', 'dist', 'index.html'));
+    }
 })

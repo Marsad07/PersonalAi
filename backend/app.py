@@ -64,5 +64,10 @@ def chat():
     reply = "".join(block.text for block in response.content if block.type == "text")
     return jsonify({"reply": reply})
 
+@app.route("/character", methods=["GET"])
+def get_character():
+    # Sends back character name as JSON
+    return jsonify({"name": character["name"]})
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
