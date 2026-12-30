@@ -23,7 +23,7 @@ app.whenReady().then(() => {
 
     // During development it loads the Vite dev server
     // Real app will load the built files
-    const isDev = false;
+    const isDev = !app.isPackaged;
     if (isDev) {
         window.loadURL('http://localhost:5173')
     } else {
